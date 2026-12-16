@@ -513,8 +513,32 @@
             }, 50); 
         }
 
+        function setupInstallButton() {
+            const btnInstall = document.getElementById('btnInstall');
+            if (os === "Desktop") {
+                const b = getBrowserType();
+                if (b === 'chrome') { btnInstall.href = LINKS.chrome; btnInstall.querySelector('span').innerText = "Installa su Chrome"; }
+                else if (b === 'edge') { btnInstall.href = LINKS.edge; btnInstall.querySelector('span').innerText = "Installa su Edge"; }
+                else if (b === 'firefox') { btnInstall.href = LINKS.firefox; btnInstall.querySelector('span').innerText = "Installa su Firefox"; }
+                else { btnInstall.href = LINKS.chromeDownload; btnInstall.querySelector('span').innerText = "Scarica Google Chrome"; }
+            } else {
+                btnInstall.href = os === "Android" ? LINKS.android : LINKS.ios;
+                btnInstall.querySelector('span').innerText = "Installa Aloha Browser";
+            }
+        }
+
         window.onload = function() {
-            if (params.get('reset') === 'true') { localStorage.removeItem(STORAGE_KEY); document.getElementById('loaderView').style.display = 'none'; document.getElementById('mainView').style.display = 'block'; document.getElementById('titleText').innerText = "Configurazione"; document.getElementById('descText').innerHTML = "Chiudi questa pagina dopo l'installazione."; document.querySelector('.btn-confirm').style.display = 'none'; document.querySelector('.skip-link').style.display = 'none'; return; }
+            if (params.get('reset') === 'true') {
+                localStorage.removeItem(STORAGE_KEY);
+                document.getElementById('loaderView').style.display = 'none';
+                document.getElementById('mainView').style.display = 'block';
+                document.getElementById('titleText').innerText = "Configurazione";
+                document.getElementById('descText').innerHTML = "Chiudi questa pagina dopo l'installazione.";
+                document.querySelector('.btn-confirm').style.display = 'none';
+                document.querySelector('.skip-link').style.display = 'none';
+                setupInstallButton();
+                return;
+            }
 
             const isProtected = localStorage.getItem(STORAGE_KEY) === 'true';
             if (isProtected && mediaId) {
@@ -523,17 +547,20 @@
                 return;
             }
 
-            document.getElementById('loaderView').style.display = 'none'; document.getElementById('mainView').style.display = 'block';
-            const btnInstall = document.getElementById('btnInstall');
-            if (!mediaId) { document.getElementById('descText').innerHTML = "Errore: Dati mancanti."; document.querySelector('.btn-group').style.display = 'none'; document.querySelector('.skip-link').style.display = 'none'; } 
-            else if (os === "Desktop") { const b = getBrowserType(); if (b === 'chrome') { btnInstall.href = LINKS.chrome; btnInstall.querySelector('span').innerText = "Installa su Chrome"; } else if (b === 'edge') { btnInstall.href = LINKS.edge; btnInstall.querySelector('span').innerText = "Installa su Edge"; } else if (b === 'firefox') { btnInstall.href = LINKS.firefox; btnInstall.querySelector('span').innerText = "Installa su Firefox"; } else { btnInstall.href = LINKS.chromeDownload; btnInstall.querySelector('span').innerText = "Scarica Google Chrome"; } } 
-            else { btnInstall.href = os === "Android" ? LINKS.android : LINKS.ios; btnInstall.querySelector('span').innerText = "Installa Aloha Browser"; }
+            document.getElementById('loaderView').style.display = 'none';
+            document.getElementById('mainView').style.display = 'block';
+            if (!mediaId) {
+                document.getElementById('descText').innerHTML = "Errore: Dati mancanti.";
+                document.querySelector('.btn-group').style.display = 'none';
+                document.querySelector('.skip-link').style.display = 'none';
+            } else {
+                setupInstallButton();
+            }
         };
 
         // --- BINGE-WATCHING & SALVATAGGIO ---
         function getBotSaveLink() {
-            if (isMovie) return `tg://resolve?domain=${botUsername}&start=save_${mediaId}_0_0_1`;
-            return `tg://resolve?domain=${botUsername}&start=save_${mediaId}_${currentSeason}_${currentEp}_${totalEps}`;
+            return `tg://resolve?domain=${botUsername}`;
         }
 
         function saveAndExit(e) {
@@ -548,7 +575,7 @@
             let newEp = currentEp + step;
             if (step === 1 && newEp > totalEps) {
                 isIntentionalExit = true;
-                window.location.href = `tg://resolve?domain=${botUsername}&start=nextS_${mediaId}_${currentSeason + 1}`;
+                window.location.href = `tg://resolve?domain=${botUsername}`;
             } else if (newEp > 0) {
                 currentEp = newEp;
                 isIntentionalExit = false; 
