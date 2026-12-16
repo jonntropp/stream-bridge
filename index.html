@@ -564,15 +564,14 @@
 
         // --- BINGE-WATCHING & SALVATAGGIO ---
         function getBotSaveLink() {
-            if (isMovie) return `tg://resolve?domain=${botUsername}&start=save_${mediaId}_0_0_1`;
-            return `tg://resolve?domain=${botUsername}&start=save_${mediaId}_${currentSeason}_${currentEp}_${totalEps}`;
+            if (isMovie) return `https://t.me/${botUsername}?start=save_${mediaId}_0_0_1`;
+            return `https://t.me/${botUsername}?start=save_${mediaId}_${currentSeason}_${currentEp}_${totalEps}`;
         }
 
         function saveAndExit(e) {
             if (e) e.preventDefault();
             isIntentionalExit = true;
-            exitFullscreenMode();
-            window.location.href = getBotSaveLink();
+            window.location.assign(getBotSaveLink());
             setTimeout(() => { isIntentionalExit = false; }, 2000);
         }
 
@@ -582,8 +581,7 @@
             let newEp = currentEp + step;
             if (step === 1 && newEp > totalEps) {
                 isIntentionalExit = true;
-                exitFullscreenMode();
-                window.location.href = `tg://resolve?domain=${botUsername}&start=nextS_${mediaId}_${currentSeason + 1}`;
+                window.location.assign(`https://t.me/${botUsername}?start=nextS_${mediaId}_${currentSeason + 1}`);
                 setTimeout(() => { isIntentionalExit = false; }, 2000);
             } else if (newEp > 0) {
                 currentEp = newEp;
