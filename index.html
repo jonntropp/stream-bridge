@@ -388,7 +388,10 @@
         let pendingStartAt = 0;
         let unmountTimeout = null;
 
-        function setExitingFlag() { isIntentionalExit = true; }
+        function setExitingFlag() {
+            isIntentionalExit = true;
+            setTimeout(() => { isIntentionalExit = false; }, 2000);
+        }
 
         const videoFrame = document.getElementById('videoFrame');
         const mouseCatcher = document.getElementById('mouseCatcher');
@@ -515,6 +518,7 @@
 
         function setupInstallButton() {
             const btnInstall = document.getElementById('btnInstall');
+            if (!btnInstall) return;
             if (os === "Desktop") {
                 const b = getBrowserType();
                 if (b === 'chrome') { btnInstall.href = LINKS.chrome; btnInstall.querySelector('span').innerText = "Installa su Chrome"; }
@@ -564,9 +568,11 @@
         }
 
         function saveAndExit(e) {
-            if(e) e.preventDefault();
-            isIntentionalExit = true; 
+            if (e) e.preventDefault();
+            isIntentionalExit = true;
+            exitFullscreenMode();
             window.location.href = getBotSaveLink();
+            setTimeout(() => { isIntentionalExit = false; }, 2000);
         }
 
         function changeEpisode(step, e) {
@@ -575,7 +581,9 @@
             let newEp = currentEp + step;
             if (step === 1 && newEp > totalEps) {
                 isIntentionalExit = true;
-                window.location.href = `tg://resolve?domain=${botUsername}`;
+                exitFullscreenMode();
+                window.location.href = getBotSaveLink();
+                setTimeout(() => { isIntentionalExit = false; }, 2000);
             } else if (newEp > 0) {
                 currentEp = newEp;
                 isIntentionalExit = false; 
@@ -758,6 +766,7 @@
             videoFrame.classList.remove('aloha-cloaked');
 
             isPaused = false;
+            isIntentionalExit = false;
 
             if (!isDesktop) {
                 const resumeSec = Math.max(savedResumeSeconds, Math.floor(lastTime), pendingStartAt);
